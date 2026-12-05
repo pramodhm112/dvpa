@@ -9,7 +9,7 @@ def check_auth(username, password):
     """
     cur = db.connection.cursor()
     # Use parameterized queries to prevent SQL Injection
-    cur.execute(f"SELECT * FROM users WHERE email='{username}'")
+    cur.execute("SELECT * FROM users WHERE email=%s", [username])  # fixed: the lab line was still an f-string
     user = cur.fetchone()
 
     if user is None:
