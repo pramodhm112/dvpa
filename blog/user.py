@@ -5,7 +5,7 @@ from blog import auth
 from blog import db_util
 from blog.decorator import anonymous_required, login_required
 
-import hashlib
+import bcrypt  # changed: was hashlib (MD5)
 
 user = Blueprint('user', __name__, template_folder='templates')
 
@@ -51,11 +51,12 @@ class Register(MethodView):
             flash("Email Is Already Registered", "error")
             return render_template("auth/register.html", form_error="Email Is Already Registered")
 
-        hashed_password = hashlib.md5(password.encode()).hexdigest()
+        hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')  # changed
 
         cur = db.connection.cursor()
         cur.execute(
-            f"INSERT INTO users (`email`, `full_name`, `password`) VALUES ('{email}', '{full_name}', '{hashed_password}')")
+            "INSERT INTO users (`email`, `full_name`, `password`) VALUES (%s, %s, %s)",  # fixed: parameterized
+            [email, full_name, hashed_password])
         db.connection.commit()
         cur.close()
 
